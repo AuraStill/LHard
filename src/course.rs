@@ -53,27 +53,27 @@ impl Course {
                 reason,
             }
         }
-        let lessons = include_str!("../data/generated/lessons.txt")
-            .trim()
-            .split("\n\n")
-            .map(|block| {
-                let [meta, hook, p, q, formula, example, task, q1, q2, teach] =
-                    crate::dataset::fixed(block.lines());
-                let (title, key) = meta.split_once('|').unwrap();
-                let lab = LABS.iter().position(|l| l.key == key);
-                assert!(lab.is_some() || key == "sweep");
-                Lesson {
-                    title,
-                    lab,
-                    hook,
-                    body: [p, q],
-                    formula,
-                    example,
-                    task,
-                    quiz: [quiz(q1), quiz(q2)],
-                    teach,
-                }
-            })
+        static ROWS: [[S; 10]; COUNT] = include!(concat!(env!("OUT_DIR"), "/lessons.rs"));
+        let lessons = ROWS
+            .iter()
+            .map(
+                |&[meta, hook, p, q, formula, example, task, q1, q2, teach]| {
+                    let (title, key) = meta.split_once('|').unwrap();
+                    let lab = LABS.iter().position(|l| l.key == key);
+                    assert!(lab.is_some() || key == "sweep");
+                    Lesson {
+                        title,
+                        lab,
+                        hook,
+                        body: [p, q],
+                        formula,
+                        example,
+                        task,
+                        quiz: [quiz(q1), quiz(q2)],
+                        teach,
+                    }
+                },
+            )
             .collect::<Vec<_>>();
         let projects = include_str!("../data/projects.txt")
             .trim()

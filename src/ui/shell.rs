@@ -1,7 +1,7 @@
 //! Sidebar, breadcrumb and dashboard views.
 use super::*;
 impl Studio {
-    pub(super) fn sidebar(&self, cx: &Cx) -> Div {
+    pub(super) fn sidebar(&self, due: usize, cx: &Cx) -> Div {
         let g = self.green();
         let done = self.progress.done();
         let percent = (done * 100 + COUNT / 2) / COUNT;
@@ -35,7 +35,6 @@ impl Studio {
                             .text_color(rgb(INK)),
                     ),
             );
-        let due = self.progress.due_count(now());
         let mut menu = col().px(px(12.)).gap(px(4.));
         for (i, (page, icon, name)) in NAV.iter().copied().enumerate().take(7) {
             let active = i == self.page.nav();
@@ -77,13 +76,7 @@ impl Studio {
                             .child(label("课程进度", 12., DIM))
                             .child(mono(format!("{percent}%"), 12., g)),
                     )
-                    .child(row().gap(px(3.)).children((0..20).map(|i| {
-                        div().flex_1().h(px(6.)).bg(rgb(if i * COUNT < done * 20 {
-                            g
-                        } else {
-                            0x2a3538
-                        }))
-                    })))
+                    .child(progress_bar(done, g))
                     .child(mono(format!("{done:02} / {COUNT} 课"), 12., SUB)),
             )
         })
@@ -171,9 +164,9 @@ impl Studio {
                 .hover(|v| v.bg(rgb(HI))),
             )
     }
-    pub(super) fn stage_row(&self, n: usize, h: f32, cx: &Cx) -> Stateful<Div> {
+    pub(super) fn stage_row(&self, n: usize, current: usize, h: f32, cx: &Cx) -> Stateful<Div> {
         let d = self.progress.stage(n);
-        let active = TOPICS[self.progress.next()].stage == n;
+        let active = TOPICS[current].stage == n;
         let mut v = row()
             .h(px(h))
             .child(sprite(n))
@@ -288,7 +281,7 @@ impl Studio {
             if j > start {
                 stages = stages.child(rule())
             }
-            stages = stages.child(self.stage_row(j, if self.tall { 73. } else { 72. }, cx));
+            stages = stages.child(self.stage_row(j, i, if self.tall { 73. } else { 72. }, cx));
         }
         let left = col()
             .flex_1()
@@ -315,4 +308,27 @@ impl Studio {
             .child(hero)
             .child(bottom.child(right))
     }
+}
+
+/// A single layout node for the twenty segments of the pixel progress bar.
+fn progress_bar(done: usize, accent: u32) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |b, _, w, _| {
+            let pitch = (b.size.width + px(3.)) / 20.;
+            for i in 0..20 {
+                let origin = b.origin + point(pitch * i as f32, px(0.));
+                let rect = Bounds::new(origin, size(pitch - px(3.), b.size.height));
+                let color = if i * COUNT < done * 20 {
+                    accent
+                } else {
+                    0x2a3538
+                };
+                w.paint_quad(fill(rect, rgb(color)));
+            }
+        },
+    )
+    .w_full()
+    .h(px(6.))
+    .flex_none()
 }

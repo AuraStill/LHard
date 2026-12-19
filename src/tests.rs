@@ -371,8 +371,8 @@ fn every_topic_has_figure_and_dossier() {
     for stage in 0..STAGES.len() {
         assert!(!span(stage).is_empty());
         let dir = c.kit(stage, &folder.0).unwrap();
-        let book = fs::read_to_string(dir.join("本阶段讲义-0.6.md")).unwrap();
-        let report = fs::read_to_string(dir.join("逐课作品记录-0.6.md")).unwrap();
+        let book = fs::read_to_string(dir.join("本阶段讲义-0.7.md")).unwrap();
+        let report = fs::read_to_string(dir.join("逐课作品记录-0.7.md")).unwrap();
         for i in span(stage) {
             let t = &TOPICS[i];
             assert!(keys.insert(t.key) && jobs.insert(t.artifact));
@@ -693,6 +693,7 @@ fn oversized_and_future_profiles_are_never_overwritten() {
     let path = d.0.join("progress.json");
     for bytes in [
         br#"{"schema":2,"future_feature":"abc"}"#.to_vec(),
+        br#"{"schema":2,"records":{"course":"new format"}}"#.to_vec(),
         vec![b'x'; 4 * 1024 * 1024 + 1],
     ] {
         fs::write(&path, &bytes).unwrap();
@@ -836,4 +837,39 @@ fn cpu_ignores_steps_after_halt_and_unrelated_labs_ignore_step() {
     let initial = unrelated.positions();
     unrelated.step_cpu();
     assert_eq!(unrelated.positions(), initial);
+}
+
+#[test]
+fn incomplete_numbers_and_backspace_are_editable_after_checking() {
+    use crate::bridge::{CheckResult, Entry};
+    let mut entry = Entry::default();
+    for raw in ["", "-", ".", "-."] {
+        entry.edit('C', 12.);
+        for digit in raw.chars() {
+            entry.edit(digit, 12.);
+        }
+        assert!(!entry.edit('=', 12.));
+        assert_eq!(entry.result, CheckResult::Incomplete);
+    }
+    entry.edit('C', 12.);
+    for c in "12".chars() {
+        entry.edit(c, 12.);
+    }
+    assert!(entry.edit('=', 12.));
+    entry.edit('<', 12.);
+    assert_eq!(entry.input, "1");
+    assert_eq!(entry.result, CheckResult::Editing);
+    entry.edit('?', 12.);
+    entry.edit('2', 12.);
+    assert!(!entry.edit('=', 12.));
+}
+
+#[test]
+fn objc_block_can_outlive_its_stack_and_first_owner() {
+    let bias = Box::new(40_i32);
+    let first = block::ConcreteBlock::new(move |n: i32| *bias + n).copy();
+    let retained = first.clone();
+    drop(first);
+    // SAFETY: the live retained block has exactly this argument and return ABI.
+    assert_eq!(unsafe { retained.call((2_i32,)) }, 42);
 }

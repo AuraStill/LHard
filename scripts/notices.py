@@ -37,7 +37,7 @@ def inputs(package):
 tree = cargo("tree", "--target", TARGET, "--edges", "normal", "--prefix", "none", "--format", "{p}")
 keys = {tuple(row.split()[:2]) for row in tree.splitlines()}
 packages = json.loads(cargo("metadata", "--format-version", "1", "--filter-platform", TARGET))["packages"]
-deps = [p for p in packages if (p["name"], "v"+p["version"]) in keys and p["source"]]
+deps = [p for p in packages if (p["name"], "v"+p["version"]) in keys and p["name"] != "lhard"]
 assert len(deps) + 1 == len(keys)
 apache = next((Path(p["manifest_path"]).parent / "LICENSE-APACHE").read_text()
               for p in deps if p["name"] == "gpui")
@@ -45,9 +45,10 @@ texts = {}
 manifest = [
     "LHard | Third-party notices | " + TARGET,
     "Includes the Cargo normal dependency tree, including some compile-time tools.",
-    "All dependencies are unmodified. License expressions are from crate metadata.",
-    "Exact source archives, including option-ext (MPL 2.0), can be obtained at the URLs below.",
-    "Checksums are recorded in Cargo.lock. Identical license texts are printed once.",
+    "License expressions are from crate metadata. Changes to local forks are documented in vendor/README.md.",
+    "Modified sources: https://github.com/AuraStill/LHard/tree/v" + next(p['version'] for p in packages if p['name']=='lhard') + "/vendor",
+    "Original upstream archives, including option-ext (MPL 2.0), can be obtained at the URLs below.",
+    "Upstream checksums are in Cargo.lock or vendor/README.md. Identical license texts are printed once.",
     "",
 ]
 for p in sorted(deps, key=lambda p: (p["name"], p["version"])):
@@ -57,6 +58,9 @@ for p in sorted(deps, key=lambda p: (p["name"], p["version"])):
         assert text
         refs.append(str(texts.setdefault(text, len(texts)+1)))
     name, version = p["name"], p["version"]
+    if p["source"] is None:
+        assert Path(p["manifest_path"]).parent == ROOT / "vendor" / name
+        manifest.append(f"Modified for LHard | vendor/{name}")
     manifest.append(f"{name} {version} | {p['license']} | [{', '.join(refs)}]")
     manifest.append(f"https://static.crates.io/crates/{name}/{name}-{version}.crate")
 for text, ref in texts.items():

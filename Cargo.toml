@@ -1,6 +1,6 @@
 [package]
 name = "lhard"
-version = "0.6.0"
+version = "0.7.0"
 description = "Offline electronics, PCB and robotics workbench for Apple Silicon"
 license = "MIT"
 repository = "https://github.com/AuraStill/LHard"
@@ -14,11 +14,16 @@ serde_json = "1"
 anyhow = "1"
 tempfile = "3.27"
 
+[dev-dependencies]
+block = "=0.1.6"
+
 [profile.dev]
 debug = 0
 
 [profile.release]
-opt-level = 2
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
 strip = true
 
 [lints.rust]
@@ -26,3 +31,13 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("qnx"))'
 
 [features]
 walkthrough = []
+
+# Auditable macOS-specific changes. Versions and provenance in vendor/README.md.
+[patch.crates-io]
+gpui = { path = "vendor/gpui" }
+block = { path = "vendor/block" }
+metal = { path = "vendor/metal" }
+gpui_util = { path = "vendor/gpui_util" }
+
+[profile.release.package.gpui]
+opt-level = 3

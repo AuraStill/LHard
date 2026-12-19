@@ -50,6 +50,7 @@ pub(crate) struct Studio {
     focus: FocusHandle,
     base: PathBuf,
     warning: String,
+    save_error: String,
     notice: String,
     wide: bool,
     tall: bool,
@@ -91,6 +92,7 @@ impl Studio {
             pin: None,
             base,
             warning,
+            save_error: String::new(),
             progress,
             focus,
             cases: diagnosis::cases(),
@@ -143,6 +145,7 @@ impl Render for Studio {
                 self.drive = None;
             }
         }
+        let due = self.progress.due_count(now());
         let view = match self.page {
             Home => self.dashboard(cx),
             Map => self.map(cx),
@@ -155,7 +158,7 @@ impl Render for Studio {
             FaultTest(i) => self.diagnose(i, cx),
             Workshop(i) => self.workshop(i, cx),
             Project(i) => self.project(i, cx),
-            Review => self.review(cx),
+            Review => self.review(due, cx),
             Recall(i) => self.quiz(i, cx),
             Notes => self.notes(cx),
             Library => self.library(cx),
@@ -203,7 +206,7 @@ impl Render for Studio {
             .font_family("PingFang SC")
             .bg(rgb(BG))
             .text_color(rgb(INK))
-            .child(self.sidebar(cx))
+            .child(self.sidebar(due, cx))
             .child(
                 col()
                     .flex_1()
@@ -213,6 +216,9 @@ impl Render for Studio {
                     .child(self.header(cx))
                     .when(!self.warning.is_empty(), |s| {
                         s.child(label(self.warning.clone(), 13., WARN))
+                    })
+                    .when(!self.save_error.is_empty(), |s| {
+                        s.child(label(self.save_error.clone(), 13., WARN))
                     })
                     .when(!self.notice.is_empty(), |s| {
                         s.child(label(self.notice.clone(), 13., WARN))

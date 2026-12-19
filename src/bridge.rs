@@ -35,21 +35,30 @@ pub static BRIDGES: std::sync::LazyLock<Vec<Bridge>> = std::sync::LazyLock::new(
     assert_eq!(items.len(), COUNT);
     items
 });
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CheckResult {
+    #[default]
+    Editing,
+    Incomplete,
+    Correct,
+    Wrong,
+}
+
 #[derive(Default)]
 pub struct Entry {
     pub input: String,
-    pub result: Option<bool>,
+    pub result: CheckResult,
     pub show: bool,
 }
 impl Entry {
     pub fn edit(&mut self, ch: char, answer: f64) -> bool {
         if ch == '=' {
-            self.result = self
-                .input
-                .parse::<f64>()
-                .ok()
-                .map(|x| (x - answer).abs() < 0.000_500_001);
-            return self.result == Some(true) && !self.show;
+            self.result = match self.input.parse::<f64>() {
+                Err(_) => CheckResult::Incomplete,
+                Ok(x) if (x - answer).abs() < 0.000_500_001 => CheckResult::Correct,
+                Ok(_) => CheckResult::Wrong,
+            };
+            return self.result == CheckResult::Correct && !self.show;
         }
         if ch == '?' {
             self.show = true;
@@ -59,10 +68,12 @@ impl Entry {
             *self = Self::default();
             return false;
         }
-        if self.result == Some(true) {
+        // Typing a new value replaces a correct answer. Backspace and ±
+        // always edit the displayed value, even just after checking it.
+        if self.result == CheckResult::Correct && matches!(ch, '0'..='9' | '.') {
             self.input.clear();
         }
-        self.result = None;
+        self.result = CheckResult::Editing;
         match ch {
             '<' => {
                 self.input.pop();

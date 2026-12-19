@@ -34,7 +34,7 @@ cat > "$dir/Info.plist" <<PLIST
 <key>CFBundleDisplayName</key><string>LHard</string>
 <key>CFBundleExecutable</key><string>LHard</string>
 <key>CFBundleIdentifier</key><string>studio.lhard.workbench</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleIconFile</key><string>LHard</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -54,6 +54,8 @@ for p in "$stage/LHard-工程包"/P*; do
 done
 for folder in "$stage/LHard-教材" "$stage/LHard-工程包"; do
   cp -R README.md LICENSE 课程总表.md 逐课回放.md 屏幕审阅.md docs "$folder/"
+  mkdir "$folder/vendor"
+  cp vendor/README.md "$folder/vendor/"
 done
 (cd "$stage" && zip -qr LHard-books.zip LHard-教材 && zip -qr LHard-projects.zip LHard-工程包)
 # Package the tracked source set only. No local build products or learner data.

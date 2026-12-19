@@ -6,6 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit --deny warnings
   arm64:
     runs-on: macos-15
     timeout-minutes: 40
@@ -28,7 +37,7 @@ jobs:
           cargo fmt --check
           cargo clippy --release --all-targets --locked -- -D warnings
           cargo clippy --release --all-targets --all-features --locked -- -D warnings
-          cargo test --release --locked
+          cargo test --release --locked --future-incompat-report
       - name: Verify the signed bundle and teaching kits
         run: |
           bash scripts/package.sh

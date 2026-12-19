@@ -173,15 +173,22 @@ impl Studio {
                 e.result, e.unit
             );
             let save = if self.practice.logged {
-                "已写入参数实验.csv"
+                badge("已写入参数实验.csv", self.green())
+                    .w(px(141.))
+                    .h(px(35.))
+                    .justify_center()
+                    .into_any_element()
             } else {
-                "保存预测与结果"
+                btn("record-sweep", "保存预测与结果", "save", LogSweep, cx).into_any_element()
             };
             form = form.child(label(caption, 13., SUB)).child(
-                row()
-                    .gap(px(10.))
-                    .child(btn("record-sweep", save, "save", LogSweep, cx))
-                    .child(btn("again-sweep", "重做", "review", SelectX(x), cx)),
+                row().gap(px(10.)).child(save).child(btn(
+                    "again-sweep",
+                    "重做",
+                    "review",
+                    SelectX(x),
+                    cx,
+                )),
             );
             form = form.child(self.inverse_view(e, cx));
         } else {

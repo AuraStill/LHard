@@ -153,6 +153,8 @@ impl Studio {
                     dirty = true;
                 }
             }
+            // Repeated clicks on the same observation must not append rows.
+            LogSweep | Log if self.practice.logged => return,
             LogSweep => {
                 if let Lesson(i) = self.page
                     && let Some(prediction) = self.practice.prediction
@@ -321,8 +323,12 @@ impl Studio {
                 dirty = true;
             }
         }
-        if dirty && let Err(e) = self.progress.save(&self.base) {
-            self.notice = format!("未能保存进度 · {e}");
+        if dirty {
+            // An unrelated click does not mean the previous write succeeded.
+            self.save_error = match self.progress.save(&self.base) {
+                Ok(()) => String::new(),
+                Err(e) => format!("进度未保存 · {e}"),
+            };
         }
         cx.notify();
     }

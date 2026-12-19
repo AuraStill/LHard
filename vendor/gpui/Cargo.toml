@@ -1,0 +1,282 @@
+# Mac-only configuration for LHard. See ../README.md.
+[package]
+edition = "2024"
+name = "gpui"
+version = "0.2.2"
+authors = ["Nathan Sobo <nathan@zed.dev>"]
+build = "build.rs"
+publish = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Zed's GPU-accelerated UI framework"
+homepage = "https://gpui.rs"
+readme = "README.md"
+keywords = [
+    "desktop",
+    "gui",
+    "immediate",
+]
+categories = ["gui"]
+license = "Apache-2.0"
+repository = "https://github.com/zed-industries/zed"
+resolver = "2"
+
+[features]
+default = []
+runtime_shaders = []
+inspector = ["gpui_macros/inspector"]
+leak-detection = ["backtrace"]
+test-support = []
+screen-capture = []
+macos-blade = []
+x11 = []
+wayland = []
+windows-manifest = []
+
+[lib]
+name = "gpui"
+path = "src/gpui.rs"
+doctest = false
+
+[dependencies.anyhow]
+version = "1.0.86"
+
+[dependencies.async-task]
+version = "4.7"
+
+[dependencies.backtrace]
+version = "0.3"
+optional = true
+
+[dependencies.bytemuck]
+version = "1"
+optional = true
+
+[dependencies.collections]
+version = "0.2.2"
+package = "gpui_collections"
+
+[dependencies.ctor]
+version = "0.4.0"
+
+[dependencies.derive_more]
+version = "0.99.17"
+
+[dependencies.etagere]
+version = "0.2"
+
+[dependencies.futures]
+version = "0.3"
+
+[dependencies.gpui_macros]
+version = "0.2.2"
+package = "gpui-macros"
+
+[dependencies.image]
+version = "0.25.1"
+default-features = false
+features = ["png","gif","webp","jpeg","bmp","tiff"]
+
+[dependencies.inventory]
+version = "0.3.19"
+
+[dependencies.itertools]
+version = "0.14.0"
+
+[dependencies.libc]
+version = "0.2"
+
+[dependencies.log]
+version = "0.4.16"
+features = [
+    "kv_unstable_serde",
+    "serde",
+]
+
+[dependencies.lyon]
+version = "1.0"
+
+[dependencies.num_cpus]
+version = "1.13"
+
+[dependencies.parking]
+version = "2.0.0"
+
+[dependencies.parking_lot]
+version = "0.12.1"
+
+[dependencies.pin-project]
+version = "1.1.10"
+
+[dependencies.postage]
+version = "0.5"
+features = ["futures-traits"]
+
+[dependencies.profiling]
+version = "1"
+
+[dependencies.rand]
+version = "0.9"
+optional = true
+
+[dependencies.raw-window-handle]
+version = "0.6"
+
+[dependencies.refineable]
+version = "0.2.2"
+package = "gpui_refineable"
+
+[dependencies.resvg]
+version = "0.45.0"
+default-features = false
+
+[dependencies.schemars]
+version = "1.0"
+features = ["indexmap2"]
+
+[dependencies.seahash]
+version = "4.1"
+
+[dependencies.semantic_version]
+version = "0.2.2"
+package = "gpui_semantic_version"
+
+[dependencies.serde]
+version = "1.0.221"
+features = [
+    "derive",
+    "rc",
+]
+
+[dependencies.serde_json]
+version = "1.0.144"
+features = [
+    "preserve_order",
+    "raw_value",
+]
+
+[dependencies.slotmap]
+version = "1.0.6"
+
+[dependencies.smallvec]
+version = "1.6"
+features = ["union"]
+
+[dependencies.smol]
+version = "2.0"
+
+[dependencies.stacksafe]
+version = "=1.0.2"
+
+[dependencies.strum]
+version = "0.27.2"
+features = ["derive"]
+
+[dependencies.sum_tree]
+version = "0.2.2"
+package = "gpui_sum_tree"
+
+[dependencies.taffy]
+version = "=0.9.0"
+
+[dependencies.thiserror]
+version = "2.0.12"
+
+[dependencies.usvg]
+version = "0.45.0"
+default-features = false
+
+[dependencies.util]
+version = "0.2.2"
+package = "gpui_util"
+
+[dependencies.util_macros]
+version = "0.2.2"
+package = "gpui_util_macros"
+
+[dependencies.uuid]
+version = "1.1.2"
+features = [
+    "v4",
+    "v5",
+    "v7",
+    "serde",
+]
+
+[dependencies.waker-fn]
+version = "1.2.0"
+
+[target.'cfg(target_os = "macos")'.dependencies.block]
+version = "0.1"
+
+[target.'cfg(target_os = "macos")'.dependencies.cocoa]
+version = "=0.26.0"
+
+[target.'cfg(target_os = "macos")'.dependencies.cocoa-foundation]
+version = "=0.2.0"
+
+[target.'cfg(target_os = "macos")'.dependencies.core-foundation]
+version = "=0.10.0"
+
+[target.'cfg(target_os = "macos")'.dependencies.core-foundation-sys]
+version = "0.8.6"
+
+[target.'cfg(target_os = "macos")'.dependencies.core-graphics]
+version = "0.24"
+
+[target.'cfg(target_os = "macos")'.dependencies.core-text]
+version = "21"
+
+[target.'cfg(target_os = "macos")'.dependencies.core-video]
+version = "0.4.3"
+features = ["metal"]
+
+[target.'cfg(target_os = "macos")'.dependencies.font-kit]
+version = "0.14.1-zed"
+optional = true
+package = "zed-font-kit"
+
+[target.'cfg(target_os = "macos")'.dependencies.foreign-types]
+version = "0.5"
+
+[target.'cfg(target_os = "macos")'.dependencies.log]
+version = "0.4.16"
+features = [
+    "kv_unstable_serde",
+    "serde",
+]
+
+[target.'cfg(target_os = "macos")'.dependencies.media]
+version = "0.2.2"
+package = "gpui_media"
+
+[target.'cfg(target_os = "macos")'.dependencies.metal]
+version = "0.29"
+
+[target.'cfg(target_os = "macos")'.dependencies.objc]
+version = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies.objc2]
+version = "0.6"
+optional = true
+
+[target.'cfg(target_os = "macos")'.dependencies.objc2-metal]
+version = "0.3"
+optional = true
+
+[target.'cfg(target_os = "macos")'.build-dependencies.bindgen]
+version = "0.71"
+
+[target.'cfg(target_os = "macos")'.build-dependencies.cbindgen]
+version = "0.28.0"
+default-features = false
+
+[dependencies.pathfinder_geometry]
+version = "0.5"
+
+# objc 0.2 checks this legacy feature in the calling crate's macro expansion.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cargo-clippy"))', 'cfg(target_os, values("qnx"))'] }

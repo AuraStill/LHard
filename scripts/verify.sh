@@ -22,9 +22,18 @@ cmp "$app/Contents/Resources/THIRD_PARTY_NOTICES.txt" THIRD_PARTY_NOTICES.txt
 file "$app/Contents/MacOS/LHard"
 "$app/Contents/MacOS/LHard" --export-kits "$dir/rebuilt"
 diff -r "$dir/source/src" src
+diff -r "$dir/source/vendor" vendor
+cmp "$dir/source/Cargo.toml" Cargo.toml
 diff -r -x __pycache__ "$dir/source/kits" kits
 cmp "$dir/source/build.rs" build.rs
 cmp "$dir/source/Cargo.lock" Cargo.lock
+cmp "$dir/source/THIRD_PARTY_NOTICES.txt" THIRD_PARTY_NOTICES.txt
+for dep in gpui gpui_util metal block; do
+  grep -qxF "Modified for LHard | vendor/$dep" THIRD_PARTY_NOTICES.txt
+  test -s "$dir/source/vendor/$dep/Cargo.toml"
+done
+cmp "$dir/books/LHard-教材/vendor/README.md" vendor/README.md
+cmp "$dir/projects/LHard-工程包/vendor/README.md" vendor/README.md
 (cd "$dir/source"; python3 scripts/curriculum.py; bash scripts/replay.sh)
 diff -r "$dir/source/data" data
 cmp "$dir/source/课程总表.md" 课程总表.md
@@ -40,7 +49,7 @@ for f in rebuilt.rglob('*'):
   assert f.read_bytes()==(p/'projects/LHard-工程包'/f.relative_to(rebuilt)).read_bytes(),f
 texts=''
 for file in books:
- assert file.read_bytes()==(rebuilt/file.stem/'本阶段讲义-0.6.md').read_bytes()
+ assert file.read_bytes()==(rebuilt/file.stem/'本阶段讲义-0.7.md').read_bytes()
  texts+=file.read_text()
 for k,count in [('**读图变式**',142),('**变式推理**',142),('### 读图',142),('### 盲测排错',142),('**排错复盘**',142),('### 独立练习',142),('**反推设计**',88),('**反推核对**',88)]:
  print(k,texts.count(k))

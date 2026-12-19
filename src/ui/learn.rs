@@ -2,12 +2,13 @@ use super::*;
 use crate::inquiry::INQUIRIES;
 impl Studio {
     pub(super) fn map(&self, cx: &Cx) -> Div {
+        let current = self.progress.next();
         let mut stages = panel().overflow_hidden();
         for i in 0..STAGES.len() {
             if i > 0 {
                 stages = stages.child(rule());
             }
-            stages = stages.child(self.stage_row(i, 63., cx));
+            stages = stages.child(self.stage_row(i, current, 63., cx));
         }
         let mut computed = 0;
         let mut diagnosed = 0;
@@ -32,13 +33,7 @@ impl Studio {
                 SUB,
             ))
             .child(spacer())
-            .child(self.primary(
-                "resume",
-                "继续学习",
-                "play",
-                Go(Lesson(self.progress.next())),
-                cx,
-            ));
+            .child(self.primary("resume", "继续学习", "play", Go(Lesson(current)), cx));
         let status = format!(
             "{units} 个单元    ·    盲测通过 {diagnosed} 课    ·    已记证据 {evidence} 课    ·    其中实测 {measured} 课"
         );

@@ -65,14 +65,15 @@ impl Studio {
                 .bg(rgb(if picked { g } else { GOLD }))
                 .rounded(px(if p % 2 == 0 { 3. } else { 14. }))
                 .child(div().size(px(9.)).rounded(px(5.)).bg(rgb(BG)));
-            let text_y = if i == 0 && p >= 6 {
+            // Keep TP− below its pad, clear of both ground traces.
+            let text_y = if i == 0 && p == 6 {
                 y - 10.
             } else if y / scale < 8. {
                 y - 35.
             } else {
                 y + 13.
             };
-            let text_x = if i == 0 && p >= 6 { x - 61. } else { x - 26. };
+            let text_x = if i == 0 && p == 6 { x - 61. } else { x - 26. };
             pcb = pcb
                 .child(tap(("hole", p), hole, Join(p), cx).hover(|s| s.bg(rgb(INK))))
                 .child(tap(
@@ -82,7 +83,6 @@ impl Studio {
                         .left(px(text_x))
                         .top(px(text_y))
                         .w(px(52.))
-                        .when(i == 0 && p >= 6, |v| v.bg(rgb(0x092d26)).rounded(px(4.)))
                         .text_center(),
                     Join(p),
                     cx,

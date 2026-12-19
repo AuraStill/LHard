@@ -60,6 +60,7 @@ impl Studio {
             6 => {
                 if TOPICS[i].experiment.is_some() {
                     send(LogSweep);
+                    send(LogSweep);
                     let expected = TOPICS[i]
                         .experiment
                         .as_ref()
@@ -73,6 +74,7 @@ impl Studio {
                     }
                     send(CheckInputs)
                 } else {
+                    send(Log);
                     send(Log)
                 }
                 match TOPICS[i].key {
@@ -215,6 +217,16 @@ impl Studio {
                 let (result, warning) = Progress::load(&self.base);
                 assert!(warning.is_empty());
                 assert_eq!(result.done(), COUNT);
+                let sweeps = TOPICS.iter().filter(|t| t.experiment.is_some()).count();
+                for (file, n) in [("参数实验.csv", sweeps), ("仿真读数.csv", COUNT - sweeps)]
+                {
+                    let csv = fs::read_to_string(self.base.join(file)).unwrap();
+                    assert_eq!(
+                        csv.lines().count(),
+                        n + 1,
+                        "{file} duplicate or missing record"
+                    );
+                }
                 eprintln!(
                     "GPUI OK {COUNT} lessons · {} lesson frames + {step} list and navigation frames",
                     COUNT * 16

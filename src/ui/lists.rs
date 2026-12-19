@@ -33,8 +33,7 @@ impl Studio {
         .min_h_0()
         .w_full()
     }
-    pub(super) fn review(&self, cx: &Cx) -> Div {
-        let due = self.progress.due_count(now());
+    pub(super) fn review(&self, due: usize, cx: &Cx) -> Div {
         let mut heading = row()
             .gap(px(10.))
             .child(ic("review", 22., self.green()))

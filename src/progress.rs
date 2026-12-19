@@ -146,7 +146,23 @@ impl Progress {
         if bytes.len() as u64 > LIMIT {
             return Err(io::Error::other("进度超过 4 MiB"));
         }
-        serde_json::from_slice(&bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+        match serde_json::from_slice(&bytes) {
+            Ok(value) => Ok(value),
+            Err(e) => {
+                // New schemas can change a field's *type*. A failure to
+                // decode that field must never move the newer profile aside.
+                #[derive(Deserialize)]
+                struct Header {
+                    schema: u64,
+                }
+                if let Ok(header) = serde_json::from_slice::<Header>(&bytes)
+                    && header.schema > 1
+                {
+                    return Err(io::Error::other("此档案来自较新版本"));
+                }
+                Err(io::Error::new(io::ErrorKind::InvalidData, e))
+            }
+        }
     }
 
     pub fn load(path: &Path) -> (Self, String) {
@@ -264,10 +280,19 @@ impl Progress {
         if self.read_only {
             return Err(io::Error::new(io::ErrorKind::PermissionDenied, "只读模式"));
         }
-        fs::create_dir_all(path)?;
         use std::io::Write;
-        let mut tmp = tempfile::NamedTempFile::new_in(path)?;
-        tmp.write_all(&serde_json::to_vec(self)?)?;
+        // The writer normally owns an existing directory. Skip the extra
+        // directory lookup on each save, while supporting a missing directory.
+        let mut tmp = match tempfile::NamedTempFile::new_in(path) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                fs::create_dir_all(path)?;
+                tempfile::NamedTempFile::new_in(path)?
+            }
+            other => other?,
+        };
+        let mut bytes = Vec::with_capacity(16 * 1024);
+        serde_json::to_writer(&mut bytes, self)?;
+        tmp.write_all(&bytes)?;
         tmp.persist(path.join("progress.json"))
             .map_err(|e| e.error)?;
         Ok(())
@@ -292,7 +317,13 @@ impl Progress {
             .filter(|(_, c)| c.tries != 0)
     }
     pub fn due_count(&self, t: u64) -> usize {
-        self.practiced().filter(|(_, c)| c.due <= t).count()
+        // Count the pair directly. No card IDs or sorted rows are needed
+        // for the sidebar, including on a newly created profile.
+        let due = |c: &Card| usize::from(c.tries != 0 && c.due <= t);
+        self.records
+            .iter()
+            .map(|r| due(&r.cards[0]) + due(&r.cards[1]))
+            .sum()
     }
     /// A single pass, with question ID as a deterministic tie-break.
     pub fn next_due(&self, t: u64, except: usize) -> Option<usize> {

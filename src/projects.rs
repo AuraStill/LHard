@@ -39,8 +39,8 @@ impl Course {
             }
             manual
         })?;
-        create_with(&dir.join("本阶段讲义-0.6.md"), || self.handbook(i))?;
-        create_with(&dir.join("逐课作品记录-0.6.md"), || {
+        create_with(&dir.join("本阶段讲义-0.7.md"), || self.handbook(i))?;
+        create_with(&dir.join("逐课作品记录-0.7.md"), || {
             let mut dossier = format!(
                 "# P{:02}　逐课作品记录\n\n每项记录版本、预测与单位、原始数据路径、偏差、实测或仿真、未验证的风险。\n",
                 i + 1

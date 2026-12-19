@@ -177,13 +177,15 @@ impl Studio {
             ));
         }
         card = card.child(nums);
+        use crate::bridge::CheckResult::*;
         let (msg, c) = match e.result {
-            Some(true) => ("结果正确。再用单位或极端输入交叉检查。", g),
-            Some(false) => ("结果还不对。核对正负号、单位换算与题设的边界。", GOLD),
-            None => ("直接键入数字，回车核对。先独立算，再看推导。", DIM),
+            Correct => ("结果正确。再用单位或极端输入交叉检查。", g),
+            Wrong => ("结果还不对。核对正负号、单位换算与题设的边界。", GOLD),
+            Incomplete => ("请先输入完整数字，例如 0.5 或 −2，再核对。", GOLD),
+            Editing => ("直接键入数字，回车核对。先独立算，再看推导。", DIM),
         };
         card = card.child(label(msg, 14., c));
-        if e.show || e.result == Some(true) {
+        if e.show || e.result == Correct {
             card = card
                 .child(rule())
                 .child(bold(format!("{} {}", b.expected, b.unit), 16., g))
@@ -191,7 +193,7 @@ impl Studio {
             if e.show {
                 card = card.child(label("查看推导后请点「重算」独立作答。", 13., GOLD));
             }
-        } else if e.result == Some(false) {
+        } else if e.result == Wrong {
             card = card.child(row().child(btn("solution", "查看推导", "book", KeyIn('?'), cx)));
         }
         card

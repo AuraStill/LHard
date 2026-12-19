@@ -63,7 +63,7 @@ assert sorted(s for _,s,*_ in sequence)==[s for _,s,*_ in sequence]
 course,links,meta=[],[],[]
 stages=[0]*9
 last=''
-table=['# LHard 0.6 ｜ 课程与作品索引','','按先后顺序学习。每课在「动手验证」中提交一份作品证据。模型数据与实物记录分开标记。没有相应器材或实验室条件时，提交设计图和预测，实测留空。','','[学习方法与工程包说明](README.md)']
+table=['# LHard 0.7 ｜ 课程与作品索引','','按先后顺序学习。每课在「动手验证」中提交一份作品证据。模型数据与实物记录分开标记。没有相应器材或实验室条件时，提交设计图和预测，实测留空。','','[学习方法与工程包说明](README.md)']
 for idx,(key,stage,unit,job,lines) in enumerate(sequence):
     stages[stage-1]+=1
     code=f'{stage:02}.{stages[stage-1]:02}'
@@ -117,7 +117,11 @@ for idx,(key,stage,unit,job,lines) in enumerate(sequence):
     course.append('\n'.join(lesson))
     links.append('\n'.join(b))
 for name,content in [('lessons','\n\n'.join(course)),('bridges','\n\n'.join(links)),('index','\n'.join(meta))]:
-    (out/(name+'.txt')).write_text(content+'\n')
+    # Cargo watches these inputs. Keep mtimes stable on an identical rebuild.
+    dest = out / (name + '.txt')
+    encoded = (content + '\n').encode('utf-8')
+    if not dest.is_file() or dest.read_bytes() != encoded:
+        dest.write_bytes(encoded)
 table.insert(2,f'**{len(meta)} 节独立课程 · {sum(l.startswith("#") for l in (data/"path.txt").read_text().splitlines())} 个单元 · {len(meta)*2} 道选择题 · {len(meta)} 道实算题 · {len(meta)} 个盲测排错情境**\n')
 Path('课程总表.md').write_text('\n'.join(table)+'\n')
 print('Lessons:',len(meta),stages)

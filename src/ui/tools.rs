@@ -4,6 +4,7 @@ impl Studio {
     pub(super) fn preview(&self, cx: &Cx) -> Div {
         let g = self.green();
         let s = &self.sim;
+        let [(_, current), _, _] = s.readings();
         let h = if self.tall { 294. } else { 218. };
         panel()
             .h(px(h + 2.))
@@ -44,7 +45,7 @@ impl Studio {
                             .child(mono(s.label(1), 13., INK))
                             .child(btn("up", "+", "", Adjust(1, true), cx)),
                     )
-                    .child(mono(s.readings()[0].1.clone(), 17., g).font_weight(FontWeight::BOLD)),
+                    .child(mono(current, 17., g).font_weight(FontWeight::BOLD)),
             )
     }
     pub(super) fn labs(&self, cx: &Cx) -> Div {
@@ -272,17 +273,14 @@ impl Studio {
                             if pass { g } else { DIM },
                         ))
                         .child(spacer())
-                        .child(btn(
-                            "logcsv",
-                            if self.practice.logged {
-                                "已记录 CSV"
-                            } else {
-                                "记录读数"
-                            },
-                            "save",
-                            Log,
-                            cx,
-                        ))
+                        .child(if self.practice.logged {
+                            badge("已记录 CSV", g)
+                                .w(px(102.))
+                                .justify_center()
+                                .into_any_element()
+                        } else {
+                            btn("logcsv", "记录读数", "save", Log, cx).into_any_element()
+                        })
                         .child(btn("readcsv", "记录目录", "folder", Folder, cx)),
                 )
                 .child(self.para(goal)),
