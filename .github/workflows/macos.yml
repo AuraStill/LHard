@@ -1,0 +1,36 @@
+name: macOS regression
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Native toolchain
+        run: |
+          test "$(uname -m)" = arm64
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+      - name: Reproduce the curriculum and controller samples
+        run: |
+          python3 scripts/curriculum.py
+          bash scripts/replay.sh
+          git diff --exit-code -- data 课程总表.md
+      - name: Verify Rust and the opt-in window harness
+        run: |
+          cargo fmt --check
+          cargo clippy --release --all-targets --locked -- -D warnings
+          cargo clippy --release --all-targets --all-features --locked -- -D warnings
+          cargo test --release --locked
+      - name: Verify the signed bundle and teaching kits
+        run: |
+          bash scripts/package.sh
+          git diff --exit-code -- THIRD_PARTY_NOTICES.txt
+          bash scripts/verify.sh
